@@ -92,6 +92,10 @@ input[type=text],textarea,input[type=file],select,input[type=number],.cue-list{b
 input[type=file]{font-size:13px;padding:7px}
 input::file-selector-button{background:#293031;color:#e2e7e5;border:none;border-radius:5px;padding:5px 10px;margin-right:10px;cursor:pointer}
 input[type=range]{width:100%;height:5px;margin:18px 0;cursor:pointer}
+.volume-row{display:grid;grid-template-columns:auto minmax(0,1fr) 4ch;gap:12px;align-items:center;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.volume-row label{margin:0;font-size:inherit}
+.volume-row input[type=range]{min-width:0;margin:12px 0}
+.volume-row output{text-align:right}
 button:focus-visible,textarea:focus,input:focus-visible,.desk:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .btn,.btn.green{background:#272d2e;border-color:#414949;padding:9px 14px;font-size:14px;border-radius:9px}
 .btn.sm{font-size:12px;padding:6px 10px}

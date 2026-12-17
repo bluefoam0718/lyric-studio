@@ -334,6 +334,19 @@ document.getElementById("audioInput").addEventListener("change", (e) => {
 const originalSound = document.createElement("video");
 originalSound.playsInline = true;
 function previewClock() { return audioFile ? srcAudio : originalSound; }
+// The two panes can share srcAudio. Restore each slider on playback and pane switches.
+function bindVolume(id, getPlayer) {
+  const slider = document.getElementById(id);
+  const output = document.querySelector(`output[for="${id}"]`);
+  function apply() {
+    getPlayer().volume = slider.valueAsNumber / 100;
+    output.value = slider.value + "%";
+    slider.setAttribute("aria-valuetext", output.value);
+  }
+  slider.addEventListener("input", apply);
+  return apply;
+}
+const applyPreviewVolume = bindVolume("previewVolume", previewClock);
 function seekClock() {
   const clock = previewClock();
   if (clock.src) clock.currentTime = currentTime + (audioFile ? 0 : state.videoStart);
@@ -403,6 +416,7 @@ function togglePreviewPlay() {
   if (audioFile || videoFile) {
     if (!audioFile && originalSound.src !== srcVideo.src) originalSound.src = srcVideo.src;
     const clock = previewClock();
+    applyPreviewVolume();
     clock.playbackRate = 1;
     seekClock();
     clock.play().catch(err=>{

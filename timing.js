@@ -7,6 +7,7 @@
     .map(v => String(v).padStart(2,"0")).join(":").replace(/:(\d\d)$/, ".$1");
   const say = text => $("note").textContent = text;
   const player = () => audioFile ? srcAudio : srcVideo;
+  const applyTimingVolume = bindVolume("timingVolume", player);
   const base = () => audioFile ? 0 : state.videoStart;
   const position = () => Math.max(0,cs(player().currentTime - base()));
   const duration = () => Number.isFinite(player().duration) ? Math.max(0,cs(player().duration - base())) : 0;
@@ -29,12 +30,14 @@
     $("lyricsTab").setAttribute("aria-pressed", String(!video));
     srcVideo.playbackRate = srcAudio.playbackRate = video ? 1 : Number($("speed").value);
     if (video) {
+      applyPreviewVolume();
       currentTime = 0;
       if (videoFile) srcVideo.currentTime = state.videoStart;
       if (audioFile) srcAudio.currentTime = 0;
       syncStateFromUI();
       renderPreviewFrame();
     } else {
+      applyTimingVolume();
       if (!audioFile && videoFile && srcVideo.readyState) srcVideo.currentTime = base() + currentTime;
       tick();
       draw();
@@ -188,6 +191,7 @@
     if (playing) return pause();
     const el = player();
     if (el.ended || el.currentTime < base()) seek(0);
+    applyTimingVolume();
     el.muted = false;
     el.playbackRate = Number($("speed").value);
     try { await el.play(); playing = true; $("listen").textContent="Ⅱ 暂停"; }
@@ -196,6 +200,7 @@
   $("speed").onchange = () => {player().playbackRate=Number($("speed").value); focusDesk();};
   $("scrub").oninput = () => seek(cs(Number($("scrub").value)));
   $("scrub").onchange = focusDesk;
+  $("timingVolume").onpointerup = focusDesk;
   $("rewind").onclick = () => {seek(position()-300); focusDesk();};
   desk.onkeydown = e => {
     if (e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.target !== desk) return;

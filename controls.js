@@ -38,17 +38,21 @@ function inspectSize(key) {
   renderPreviewFrame();
 }
 for (const [key,label,mode] of layers) {
+  const pixels=key==="hk";
+  const base=pixels ? LyricRenderer.HK_BASE_PX : 100;
+  const min=base/2, max=base*2;
+  const bounds=`min="${min}" max="${max}" value="${base}"`;
   const row=document.createElement("div");
   row.className="control-line";
   if (mode) {row.dataset.sizeMode=mode;row.hidden=mode!==state.styleMode;}
   row.innerHTML='<label for="size-'+key+'">'+label+'</label>'+
-    '<input type="range" id="size-'+key+'" min="50" max="200" value="100">'+
-    '<div class="size-number"><input type="number" aria-label="'+label+'百分比" min="50" max="200" value="100">%</div>';
+    `<input type="range" id="size-${key}" ${bounds}>`+
+    `<div class="size-number"><input type="number" aria-label="${label}${pixels?"像素":"百分比"}" ${bounds}>${pixels?"px":"%"}</div>`;
   const [slider,number]=row.querySelectorAll("input");
   function update(value) {
-    const n=Math.round(Math.max(50,Math.min(200,value)));
+    const n=Math.round(Math.max(min,Math.min(max,value)));
     slider.value=number.value=n;
-    state.sizes[key]=n/100;
+    state.sizes[key]=n/base;
     inspectSize(key);
   }
   slider.oninput=()=>update(slider.valueAsNumber);
@@ -58,7 +62,7 @@ for (const [key,label,mode] of layers) {
 }
 byId("resetSizes").onclick=()=>{
   state.sizes={};
-  byId("sizeRows").querySelectorAll("input").forEach(input=>input.value=100);
+  byId("sizeRows").querySelectorAll("input").forEach(input=>input.value=input.defaultValue);
   renderPreviewFrame();
 };
 

@@ -1,6 +1,6 @@
 // Increment this revision whenever the shipped app or fonts change.
 const prefix = "paizi-" + self.registration.scope + "-";
-const cacheName = prefix + "3.3.0-pages.1";
+const cacheName = prefix + "3.3.1-pages.1";
 const assets = ["index.html","studio.css","edit.js","app.js","controls.js","timing.js","offline.js","renderer.js","exporter.js","vendor/mediabunny.min.js","frames.js",
   "manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","vendor/mp4-muxer.min.js",
   "vendor/s2t.js","fonts/MaShanZheng.ttf","fonts/NotoSerifCJKsc-SemiBold.otf",

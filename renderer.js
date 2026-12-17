@@ -5,6 +5,7 @@
  *   2. hk_minimal （港风抒情 · 极简字幕）：底部居中港风长宋繁体白字 + 片头封面短暂停留 + 右上角常驻两行角标
  */
 (function (global) {
+  const HK_BASE_PX = 88;
   const TIME_RE = /\[(\d+):(\d+(?:\.\d+)?)\]/g;
   const RANGE_RE = /^\s*\[\s*(\d+(?:\.\d+)?)s?\s*[-–—]\s*(\d+(?:\.\d+)?)s?\s*\]\s*(.+?)\s*$/;
   const STOP_CHARS = new Set("的了呢啊呀吧吗着过在是和与也就都把被让给这那我你他她它".split(""));
@@ -296,8 +297,7 @@
 
     const fFg = state.fontFgObj;
     const txt = maybeTrad(active.text, fFg, state.toTraditional);
-    const fit = Math.min(1.0, 8.2 / Math.max(1, txt.length));
-    const fs = Math.round(98 * s * fit * (state.sizes?.hk ?? 1));
+    const fs = Math.round(HK_BASE_PX * (state.sizes?.hk ?? 1)) * s;
     const isNoto = fFg && fFg.family.includes("NotoSerif");
     const weight = (fFg && fFg.isExtraLight) ? "600" : "500";
 
@@ -503,6 +503,7 @@
   }
 
   global.LyricRenderer = {
+    HK_BASE_PX,
     detectBeats,
     parseLrc,
     buildTimeline,

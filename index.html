@@ -7,7 +7,7 @@
 <title>拍字 · 歌词视频工作室</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="studio.css?v=3.3.0.1">
+<link rel="stylesheet" href="studio.css?v=3.3.1">
 </head>
 <body>
 <main class="wrap">
@@ -60,6 +60,11 @@
         <button class="btn" id="rewind">↶ 3 秒</button><button class="btn" id="listen">▶ 播放</button>
         <select aria-label="播放速度" id="speed"><option value="1">1.0×</option><option value=".75">0.75×</option></select>
         <button class="btn" id="alignFirst">首句对齐此刻</button>
+      </div>
+      <div class="volume-row" title="仅调节试听音量，不影响导出">
+        <label for="timingVolume">打轴音量</label>
+        <input id="timingVolume" type="range" min="0" max="100" value="100">
+        <output for="timingVolume">100%</output>
       </div>
       <div class="cue-list" id="cues"></div>
       <div class="row"><button class="btn primary" id="stamp">打点 <kbd>Space</kbd></button>
@@ -147,6 +152,7 @@
 
         <div class="row spread size-head"><h2>字号</h2><button class="btn sm" id="resetSizes">恢复默认字号</button></div>
         <div id="sizeRows"></div>
+        <div class="status-txt" data-size-mode="hk_minimal" hidden>港风歌词统一字号，长句超出画面时可调小字号或拆句。</div>
         <div class="checks">
           <label><input type="checkbox" id="gradeCheck" checked /> 电影暖暗调色</label>
           <label id="beatWrap"><input type="checkbox" id="beatCheck" /> 竖排逐字微吸附鼓点</label>
@@ -189,6 +195,11 @@
           <span id="playTimeDisp" style="margin-left:auto; font-family:ui-monospace,monospace; font-size:12px; color:#ef8b2c;">00:00.0 / 00:00.0</span>
         </div>
         <input type="range" id="seekSlider" min="0" max="15" step="0.02" value="0" style="width:100%; margin-top:6px;" />
+        <div class="volume-row" title="仅调节试听音量，不影响导出">
+          <label for="previewVolume">预览音量</label>
+          <input id="previewVolume" type="range" min="0" max="100" value="100">
+          <output for="previewVolume">100%</output>
+        </div>
 
         <div class="row" style="margin-top:12px;">
           <button class="btn primary" id="exportMp4Btn" type="button" style="flex:1;" onclick="runExportMp4()">导出 MP4</button>
@@ -205,16 +216,16 @@
 <video id="srcVideo" muted playsinline preload="auto" style="display:none;"></video>
 <audio id="srcAudio" preload="auto" style="display:none;"></audio>
 
-<script src="vendor/mp4-muxer.min.js?v=3.3.0.1"></script>
-<script src="vendor/s2t.js?v=3.3.0.1"></script>
-<script src="edit.js?v=3.3.0.1"></script>
-<script src="renderer.js?v=3.3.0.1"></script>
-<script src="vendor/mediabunny.min.js?v=3.3.0.1"></script>
-<script src="frames.js?v=3.3.0.1"></script>
-<script src="exporter.js?v=3.3.0.1"></script>
-<script src="app.js?v=3.3.0.1"></script>
-<script src="controls.js?v=3.3.0.1"></script>
-<script src="timing.js?v=3.3.0.1"></script>
-<script src="offline.js?v=3.3.0.1"></script>
+<script src="vendor/mp4-muxer.min.js?v=3.3.1"></script>
+<script src="vendor/s2t.js?v=3.3.1"></script>
+<script src="edit.js?v=3.3.1"></script>
+<script src="renderer.js?v=3.3.1"></script>
+<script src="vendor/mediabunny.min.js?v=3.3.1"></script>
+<script src="frames.js?v=3.3.1"></script>
+<script src="exporter.js?v=3.3.1"></script>
+<script src="app.js?v=3.3.1"></script>
+<script src="controls.js?v=3.3.1"></script>
+<script src="timing.js?v=3.3.1"></script>
+<script src="offline.js?v=3.3.1"></script>
 </body>
 </html>
