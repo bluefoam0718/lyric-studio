@@ -1,0 +1,15 @@
+Fonts bundled with Lyric Studio web edition
+
+Ma Shan Zheng and Zhi Mang Xing
+https://github.com/google/fonts/tree/main/ofl/mashanzheng
+https://github.com/google/fonts/tree/main/ofl/zhimangxing
+See MaShanZheng-OFL.txt and ZhiMangXing-OFL.txt.
+
+Noto Serif CJK SC SemiBold
+https://github.com/notofonts/noto-cjk
+See the embedded copyright notices and NotoSerif-OFL.txt.
+
+仓耳周珂正大榜书
+北京仓耳文字技术有限公司
+此字体仅按仓耳字库免费开源字体授权声明分发，完整授权与附件见 Tsanger-LICENSE.pdf。
+https://www.tsanger.cn/107.html

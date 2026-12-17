@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121515">
+<title>拍字 · 歌词视频工作室</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="studio.css?v=3.3.0.1">
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#ff784b"/><path stroke="#251915" stroke-width="3.3" stroke-linecap="round" d="M8 18v5m6-11v16m6-21v26m6-19v12m6-9v5"/></svg>
+      <h1>拍字 <small>LYRIC STUDIO</small></h1></div>
+    <nav aria-label="工作台"><button id="lyricsTab" aria-pressed="true">01　歌词打轴</button><button id="videoTab" aria-pressed="false">02　视频制作</button></nav>
+    <div class="row"><span id="cacheStatus" role="status">检查离线资源…</span><button class="btn sm" id="install" hidden>安装应用</button></div>
+  </header>
+  <section id="sources" class="card">
+    <div class="row spread"><h2>本地素材</h2><span class="muted">两个工作台共享 · 音视频不上传</span></div>
+        <div class="two-col">
+          <div>
+            <label>背景视频 · 也可用作原声音源</label>
+            <input type="file" aria-label="背景视频" id="videoInput" accept="video/*" />
+          </div>
+          <div>
+            <label>独立音频 · 选中后优先使用</label>
+            <input type="file" aria-label="独立音频" id="audioInput" accept="audio/*" />
+          </div>
+        </div>
+
+        <div id="videoStartRow" style="display:none; margin-top:8px; padding:8px 10px; background:#141210; border:1px solid var(--border); border-radius:8px;">
+          <div class="row" style="justify-content:space-between;">
+            <span style="font-size:12px; color:#ef8b2c;">视频起点</span>
+            <span id="videoStartDisp" style="font-size:12px; color:#a39b95;">0.00s</span>
+          </div>
+          <input type="range" id="videoStartSlider" min="0" max="10" step="0.05" value="0" style="width:100%; margin-top:4px;" />
+        </div>
+
+
+    <div class="row spread"><span id="sourceNote" class="muted">只做歌词时，选一条音频或视频即可。</span><button class="btn sm" id="removeAudio" hidden>移除独立音频</button></div>
+  </section>
+  <section id="timing" class="timing-grid">
+    <div class="card draft">
+      <div class="row spread"><h2>歌词片段</h2><button class="btn sm" id="loadLrc">导入 LRC / TXT</button></div>
+      <input type="file" id="draftFile" accept=".lrc,.txt" hidden>
+      <div class="muted" style="margin:10px 0">导入本机 LRC / TXT 或粘贴歌词即可开始。本站不提供在线搜词。</div>
+      <input id="draftTitle" type="text" aria-label="歌名" placeholder="歌名（可选，用作三个导出文件的名称）">
+      <textarea aria-label="片段歌词" id="draft" spellcheck="false" placeholder="粘贴你唱的片段，每行一句。&#10;也可以直接粘贴带时间码的 LRC。"></textarea>
+      <div class="row spread"><span id="counts" class="muted">0 句</span><button class="btn sm" id="clearTimes">去掉时间码</button></div>
+      <div class="row adjust"><span>整体位移</span><button class="btn sm" id="early">−0.1s</button><button class="btn sm" id="late">+0.1s</button>
+        <input id="delta" type="number" step="0.01" value="0.20" aria-label="自定义位移秒数"><button class="btn sm" id="shift">应用秒数</button>
+      </div>
+    </div>
+    <div class="card desk" id="desk" tabindex="0">
+      <div class="row spread"><h2>跟唱打轴</h2><span class="clock" id="clock">00:00.00 / 00:00.00</span></div>
+      <input id="scrub" aria-label="打轴播放位置" type="range" min="0" max="0" value="0" step="0.01">
+      <div class="row transport">
+        <button class="btn" id="rewind">↶ 3 秒</button><button class="btn" id="listen">▶ 播放</button>
+        <select aria-label="播放速度" id="speed"><option value="1">1.0×</option><option value=".75">0.75×</option></select>
+        <button class="btn" id="alignFirst">首句对齐此刻</button>
+      </div>
+      <div class="cue-list" id="cues"></div>
+      <div class="row"><button class="btn primary" id="stamp">打点 <kbd>Space</kbd></button>
+        <button class="btn" id="undo">撤销</button><button class="btn" id="finish">在此结束</button></div>
+      <p class="muted" role="status" id="note">选中歌词行可从该句重打，空格或回车打点，退格键撤销。</p>
+      <div class="row actions"><button class="btn" id="saveLrc">导出 LRC</button><button class="btn primary" id="toVideo">带入视频制作　→</button></div>
+    </div>
+  </section>
+  <section id="movie" class="layout" hidden>
+    <!-- 左栏：参数、素材、字体与 LRC -->
+    <div>
+      <div class="style-picker">
+        <div class="style-opt active" data-mode="emotion_big" onclick="setStyleMode('emotion_big')">
+          <div class="t">情绪大字 · 燃系卡点</div>
+          <div class="d">双层血红铺底大字 + 橙白横竖动态 + 白色冲击波 + 电影暖暗调色</div>
+        </div>
+        <div class="style-opt" data-mode="hk_minimal" onclick="setStyleMode('hk_minimal')">
+          <div class="t">港风抒情 · 极简字幕</div>
+          <div class="d">底部居中繁体长宋白字 + 片头短暂停留封面 + 右上角常驻两行角标</div>
+        </div>
+      </div>
+
+      <section class="card" id="retime">
+        <div class="row spread">
+          <h2>视频片段变速</h2>
+          <button class="btn sm" id="resetCuts" disabled>恢复原速</button>
+        </div>
+        <p class="muted" id="cutSummary">选好背景视频后，可给一段或多段画面设置倍速。</p>
+        <div id="cutControls" hidden>
+          <div class="cut-track" id="cutTrack" aria-hidden="true"></div>
+          <div class="row spread muted"><span id="sourceBegin"></span><span>原视频时间 · 秒</span><span id="sourceEnd"></span></div>
+          <div id="cutList"></div>
+          <div id="cutForm" hidden>
+            <div class="control-line"><label for="cutStart">开始</label><input id="startRange" type="range" aria-label="拖动开始时间" step=".01"><input id="cutStart" aria-label="片段开始秒数" type="number" step=".01"></div>
+            <div class="control-line"><label for="cutEnd">结束</label><input id="endRange" type="range" aria-label="拖动结束时间" step=".01"><input id="cutEnd" aria-label="片段结束秒数" type="number" step=".01"></div>
+            <div class="control-line"><label for="cutRate">倍速 ×</label><input id="rateRange" type="range" aria-label="拖动倍速" min=".25" max="4" step=".01"><input id="cutRate" type="number" min=".25" max="4" step=".01" aria-label="片段倍速"></div>
+            <div class="row spread"><span id="cutInfo" class="muted" role="status"></span><div class="row"><button class="btn sm" id="cancelCut">取消</button><button class="btn sm primary" id="saveCut">应用片段</button></div></div>
+          </div>
+          <div class="row spread">
+            <button class="btn sm" id="addCut">＋ 添加片段</button>
+            <span class="muted">只改变画面速度，音轨和歌词保持原速</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="card">
+        <h2>封面与署名</h2>
+        <div class="two-col" style="margin-top:4px;">
+          <div>
+            <label>封面歌名（粘贴带 [ti:] 的 LRC 时自动填入）</label>
+            <input type="text" id="titleInput" placeholder="例如：渭水钓翁" />
+          </div>
+          <div>
+            <label>原唱</label>
+            <input type="text" id="origInput" placeholder="例如：王铮亮/王珮瑜" />
+          </div>
+        </div>
+        <label>翻唱署名（留空默认“我”）</label>
+        <input type="text" id="coverInput" placeholder="默认：我" />
+      </div>
+
+      <div class="card">
+        <h2>字体与画面</h2>
+        <div class="two-col">
+          <div>
+            <label id="fontBgLabel">铺底超大字 / 封面大字字体</label>
+            <select id="fontBgSel"></select>
+          </div>
+          <div>
+            <label id="fontFgLabel">前景歌词字体</label>
+            <select id="fontFgSel"></select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div>
+            <label>封面副标题字体</label>
+            <select id="fontTitleSel"></select>
+          </div>
+          <div>
+            <label>加载本机自定义字体（如汉仪迪升 / 方正粗宋）</label>
+            <input type="file" id="customFontInput" accept=".ttf,.otf,.woff,.woff2" multiple />
+          </div>
+        </div>
+        <div id="fontTip" class="status-txt" style="color:#9fd4aa;">正在加载内置免费商用字体...</div>
+
+        <div class="row spread size-head"><h2>字号</h2><button class="btn sm" id="resetSizes">恢复默认字号</button></div>
+        <div id="sizeRows"></div>
+        <div class="checks">
+          <label><input type="checkbox" id="gradeCheck" checked /> 电影暖暗调色</label>
+          <label id="beatWrap"><input type="checkbox" id="beatCheck" /> 竖排逐字微吸附鼓点</label>
+          <label id="tradWrap" style="display:none;"><input type="checkbox" id="tradCheck" /> 自动简转繁（港风繁体）</label>
+        </div>
+      </div>
+
+      <div id="beatNote" class="muted" role="status"></div>
+      <div class="card">
+        <h2>视频时间轴</h2>
+        <div class="row" style="margin-bottom:8px;">
+          <button class="btn sm" type="button" onclick="document.getElementById('lrcFileInput').click()">导入 LRC</button>
+          <button class="btn sm" id="toTiming">送回打轴</button>
+          <input type="file" id="lrcFileInput" accept=".lrc,.txt" style="display:none;" />
+          <span style="font-size:12px; color:#ef8b2c; margin-left:6px;">整体位移</span>
+          <button class="btn sm" type="button" onclick="addOffset(-0.5)">-0.5s</button>
+          <button class="btn sm" type="button" onclick="addOffset(-0.2)">-0.2s</button>
+          <button class="btn sm" type="button" onclick="addOffset(-0.1)">-0.1s</button>
+          <button class="btn sm" type="button" onclick="addOffset(0.1)">+0.1s</button>
+          <button class="btn sm" type="button" onclick="addOffset(0.2)">+0.2s</button>
+          <button class="btn sm" type="button" onclick="addOffset(0.5)">+0.5s</button>
+          <button class="btn sm" type="button" onclick="resetOffset()">归零</button>
+          <span id="offsetDisp" style="font-size:12px; color:#9fd4aa;">0.00s</span>
+        </div>
+        <textarea id="lrcInput" aria-label="视频歌词时间轴" rows="6" placeholder="粘贴标准 LRC，例如：&#10;[ti:渭水钓翁]&#10;[ar:王铮亮/王珮瑜]&#10;[00:02.64]如今坐钓台&#10;[00:04.87]一袖风 一蓑雪&#10;[00:07.29]等一场云从龙翔"></textarea>
+      </div>
+    </div>
+
+    <!-- 右栏：实时 9:16 预览 + 导出 -->
+    <div class="preview-sticky">
+      <div class="card" style="padding:14px;">
+        <div class="stage-wrap">
+          <span id="previewHint" hidden></span>
+          <canvas id="previewCanvas" width="540" height="960"></canvas>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <button class="btn sm primary" id="playBtn" type="button" onclick="togglePreviewPlay()">▶ 播放预览</button>
+          <button class="btn sm" id="coverPrevBtn" type="button" onclick="toggleCoverPreview()">预览封面</button>
+          <span id="playTimeDisp" style="margin-left:auto; font-family:ui-monospace,monospace; font-size:12px; color:#ef8b2c;">00:00.0 / 00:00.0</span>
+        </div>
+        <input type="range" id="seekSlider" min="0" max="15" step="0.02" value="0" style="width:100%; margin-top:6px;" />
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn primary" id="exportMp4Btn" type="button" style="flex:1;" onclick="runExportMp4()">导出 MP4</button>
+          <button class="btn green" id="exportCoverBtn" type="button" onclick="runExportCover()">封面 JPG</button>
+        </div>
+        <div class="prog-bar" id="progBar"><div class="prog-fill" id="progFill"></div></div>
+        <div class="status-txt" id="exportStatus">1080 × 1920  /  30 FPS  ·  素材在本机合成</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 隐藏的媒体播放源 -->
+<video id="srcVideo" muted playsinline preload="auto" style="display:none;"></video>
+<audio id="srcAudio" preload="auto" style="display:none;"></audio>
+
+<script src="vendor/mp4-muxer.min.js?v=3.3.0.1"></script>
+<script src="vendor/s2t.js?v=3.3.0.1"></script>
+<script src="edit.js?v=3.3.0.1"></script>
+<script src="renderer.js?v=3.3.0.1"></script>
+<script src="vendor/mediabunny.min.js?v=3.3.0.1"></script>
+<script src="frames.js?v=3.3.0.1"></script>
+<script src="exporter.js?v=3.3.0.1"></script>
+<script src="app.js?v=3.3.0.1"></script>
+<script src="controls.js?v=3.3.0.1"></script>
+<script src="timing.js?v=3.3.0.1"></script>
+<script src="offline.js?v=3.3.0.1"></script>
+</body>
+</html>
